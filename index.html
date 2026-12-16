@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2ece0">
+  <title>Quick Sort rekursif vs iteratif — harga saham IBM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Newsreader:opsz,wght@6..72,300;6..72,400&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.draw { stroke-dashoffset: 0 !important; }</style></noscript>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#utama">Lewati ke konten</a>
+
+  <header>
+    <nav class="wrap nav" aria-label="Utama">
+      <img class="logo" src="ibm.png" alt="IBM" width="80" height="30">
+      <ul class="nav-links">
+        <li><a href="#s1">Studi kasus</a></li>
+        <li><a href="#s2">Algoritma</a></li>
+        <li><a href="#s3">Uji running time</a></li>
+        <li><a href="#s4">Penelusuran</a></li>
+      </ul>
+      <a class="box" href="https://colab.research.google.com/drive/13oHMDNHjgQzuibZ9bqLebOxvkTPSjf4I?usp=sharing" target="_blank" rel="noopener noreferrer">LIHAT NOTEBOOK<span class="sr-only"> (dibuka di tab baru)</span></a>
+    </nav>
+  </header>
+
+  <main id="utama">
+    <section class="wrap" aria-labelledby="judul">
+      <div class="row">
+        <div class="full">
+          <div class="label">Topik · Keuangan &amp; Pasar Saham</div>
+          <h1 id="judul">Mengurutkan catatan harga saham harian IBM dengan Quick Sort rekursif dan iteratif</h1>
+          <p>Analis saham terus mengurutkan data: menurut tanggal untuk membaca deret waktu, menurut harga untuk memeringkat hari perdagangan. Aplikasi ini membandingkan dua cara Quick Sort mengerjakannya.</p>
+        </div>
+        <div class="card full">
+          <b>IBM · Close</b> &nbsp;2–11 Jan 1962
+          <p class="price">7,51 <small><span aria-hidden="true">▲</span><span class="sr-only">naik</span> 1,08%</small></p>
+          <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="Harga Close IBM 2–11 Januari 1962 dalam USD: 7,63; 7,69; 7,62; 7,47; 7,33; 7,41; 7,43; 7,51">
+            <polyline class="draw" pathLength="1" fill="none" stroke="#357b90" stroke-width="3" points="10,44.2 64,25 118,47.4 172,95.3 226,140 280,114.4 334,108.1 390,82.5"/>
+          </svg>
+          <p>8 hari perdagangan pertama di IBM.csv, USD</p>
+        </div>
+      </div>
+      <div class="row stats">
+        <div><div class="stat"><span aria-hidden="true" data-count="14663">14.663</span><span class="sr-only">14.663</span></div><p>hari perdagangan di IBM.csv</p></div>
+        <div><div class="stat"><span aria-hidden="true" data-count="1962" data-plain>1962</span><span class="sr-only">1962</span></div><p>catatan pertama, 2 Januari</p></div>
+        <div><div class="stat"><span aria-hidden="true" data-count="10000">10.000</span><span class="sr-only">10.000</span></div><p>record pertama yang diuji</p></div>
+        <div><div class="stat"><span aria-hidden="true" data-count="4 138">4–138</span><span class="sr-only">4–138</span></div><p>rentang Close (USD) di data uji</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="s1" aria-labelledby="s1-judul">
+      <div class="label">01 — Studi kasus</div>
+      <h2 id="s1-judul">Dua kebutuhan pengurutan pada data saham</h2>
+      <div class="row">
+        <div class="card"><h3>Date</h3><p>Mengembalikan catatan ke urutan kronologis, dasar grafik harga dan analisis deret waktu.</p></div>
+        <div class="card"><h3>Close</h3><p>Memeringkat hari menurut harga penutupan, misalnya mencari hari dengan harga terendah.</p></div>
+      </div>
+      <p><b>Masalahnya: data saham biasanya sudah tersimpan urut tanggal. Untuk Quick Sort dengan pivot elemen terakhir, itu justru kasus terburuk.</b></p>
+      <h3 id="sample-title">8 hari pertama, Januari 1962</h3>
+      <div class="buttons" role="group" aria-label="Urutan tabel contoh">
+        <button type="button" data-order="raw" aria-pressed="true">Asli</button>
+        <button type="button" data-order="close" aria-pressed="false">Urut Close</button>
+      </div>
+      <div class="table">
+        <table aria-labelledby="sample-title">
+          <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Close (USD)</th><th scope="col">Harian</th></tr></thead>
+          <tbody id="sample-rows"></tbody>
+        </table>
+      </div>
+      <p id="sample-note" aria-live="polite"></p>
+    </section>
+
+    <section class="wrap" id="s2" aria-labelledby="s2-judul">
+      <div class="label">02 — Algoritma</div>
+      <h2 id="s2-judul">Partisi sama, beda tempat menyimpan pekerjaan tertunda</h2>
+      <p>Keduanya memakai partition Lomuto dengan pivot elemen terakhir dan memproses sisi kiri lebih dulu, sehingga jumlah perbandingannya identik.</p>
+      <div class="row">
+        <div class="card">
+          <h3>Rekursif · call stack Python</h3>
+          <pre tabindex="0" translate="no">QUICKSORT(a, k, lo, hi)
+  p ← PARTITION(a, lo, hi, k)
+  if lo &lt; p − 1:
+    QUICKSORT(a, k, lo, p − 1)
+  if p + 1 &lt; hi:
+    QUICKSORT(a, k, p + 1, hi)</pre>
+          <p>Setiap rentang tertunda menambah satu tingkat pemanggilan. Bisa terkena RecursionError pada limit bawaan 1.000.</p>
+        </div>
+        <div class="card">
+          <h3>Iteratif · stack eksplisit (lo,&nbsp;hi)</h3>
+          <pre tabindex="0" translate="no">stack ← [(0, n − 1)]
+while stack:
+  (lo, hi) ← POP(stack)
+  p ← PARTITION(a, lo, hi, k)
+  if p + 1 &lt; hi: PUSH((p + 1, hi))
+  if lo &lt; p − 1: PUSH((lo, p − 1))</pre>
+          <p>Rentang tertunda disimpan di list biasa, jadi tidak dibatasi recursion limit.</p>
+        </div>
+      </div>
+      <div class="table" tabindex="0" role="region" aria-label="Tabel kompleksitas">
+        <table>
+          <thead><tr><th scope="col">Kasus (n ≥ 2)</th><th scope="col">Waktu</th><th scope="col">Kedalaman rekursi</th><th scope="col">Stack eksplisit</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Terbaik / rata-rata</th><td>O(n log n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+            <tr><th scope="row">Terurut naik (urut Date)</th><td>Θ(n²)</td><td>n − 1</td><td>1</td></tr>
+            <tr><th scope="row">Terurut turun</th><td>Θ(n²)</td><td>n − 1</td><td>1</td></tr>
+            <tr><th scope="row">Terburuk untuk stack</th><td>hingga Θ(n²)</td><td>O(n)</td><td>O(n)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap" id="s3" aria-labelledby="s3-judul">
+      <div class="label">03 — Uji running time</div>
+      <h2 id="s3-judul">Pilih algoritma, skenario, dan ukuran masukan</h2>
+      <div class="card controls">
+        <b>Algoritma</b><div class="buttons" role="group" aria-label="Algoritma" id="c-algo"></div>
+        <b>Skenario masukan</b><div class="buttons" role="group" aria-label="Skenario masukan" id="c-sc" translate="no"></div>
+        <b>Statistik waktu</b><div class="buttons" role="group" aria-label="Statistik waktu" id="c-stat"></div>
+        <b>Input size n</b><div class="buttons" role="group" aria-label="Input size n" id="c-n"></div>
+        <p id="sc-desc"></p>
+      </div>
+      <div class="row" id="metrics"></div>
+      <h3>Grafik</h3>
+      <div class="card">
+        <div class="buttons" role="group" aria-label="Metrik grafik" id="c-tab"></div>
+        <p class="legend" id="legend"></p>
+        <svg id="plot" role="img"></svg>
+        <p id="chart-note"></p>
+      </div>
+      <div class="table-head">
+        <h3 id="table-title">Tabel perbandingan</h3>
+        <button type="button" class="cta" id="csv">Unduh CSV <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="table" tabindex="0" role="region" aria-labelledby="table-title">
+        <table><thead><tr><th scope="col">n</th><th scope="col">Rekursif (ms)</th><th scope="col">Iteratif (ms)</th><th scope="col">Rasio</th><th scope="col">Perbandingan</th><th scope="col">Partition</th><th scope="col">Kedalaman</th><th scope="col">Stack</th><th scope="col">Limit 1.000</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p>Waktu per pengurutan dari 5 pengulangan di Google Colab (Python 3.13.18), default waktu minimum (min_ms) seperti di laporan bab 3.4. Rasio = rekursif / iteratif; &gt; 1 berarti rekursif lebih lambat, ditebalkan bila selisihnya 10% atau lebih. Kolom Limit 1.000 adalah uji terpisah dengan recursion limit bawaan Python; waktu diukur dengan limit 12.000.</p>
+    </section>
+
+    <section class="wrap" id="s4" aria-labelledby="s4-judul">
+      <div class="label">04 — Penelusuran</div>
+      <h2 id="s4-judul">Animasi pengurutan 8 record, langkah demi langkah</h2>
+      <div class="buttons" role="group" aria-label="Pilihan trace" id="t-trace">
+        <button type="button" data-value="close" aria-pressed="true">Trace A · Close</button>
+        <button type="button" data-value="date" aria-pressed="false">Trace B · Date</button>
+      </div>
+      <div class="buttons" role="group" aria-label="Versi algoritma" id="t-mode">
+        <button type="button" data-value="rec" aria-pressed="true">Rekursif</button>
+        <button type="button" data-value="iter" aria-pressed="false">Iteratif</button>
+      </div>
+      <p id="t-about"></p>
+      <div class="card">
+        <div class="bars" id="bars" role="img"></div>
+        <p id="t-msg" aria-live="polite"></p>
+        <div class="buttons">
+          <button type="button" class="primary" id="t-play">Putar</button>
+          <button type="button" id="t-prev">Mundur</button>
+          <button type="button" id="t-next">Maju</button>
+        </div>
+      </div>
+      <div class="card"><b id="t-stack-label"></b><p id="t-stack"></p></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <div>
+      <b>Kelompok Pecinta AKA</b>
+      <p>Fauzan&nbsp;Widodo&nbsp;Putra · Muhammad&nbsp;Corey&nbsp;Toraakhzai · Muhammad&nbsp;Fauzi&nbsp;Ramadhan<br>S1 Informatika, Telkom University · 2026/2027</p>
+    </div>
+    <div>
+      <b>Sumber</b>
+      <p>Data: Kaggle jacksoncrow/stock-market-dataset, IBM.csv<br>Hoare (1962) · Sedgewick (1978) · Cormen dkk. (2022)</p>
+    </div>
+  </footer>
+</body>
+</html>
